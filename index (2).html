@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0B0E13">
+<meta name="description" content="وَصْل — لعبة كلمات عربية: صِل الحروف المجاورة لتكوين كلمات، وارتقِ في المستويات.">
+<title>وَصْل — لعبة كلمات عربية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0E13'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23E9B949' font-family='serif'%3E%D9%88%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#stage">تخطَّ إلى لوحة اللعب</a>
+<noscript>
+  <p style="padding:16px;font-family:system-ui;color:#EFE9DE;background:#111721;text-align:center">
+    تحتاج هذه اللعبة إلى تشغيل JavaScript في المتصفح.
+  </p>
+</noscript>
+
+<div class="app">
+  <header class="hud">
+    <div class="hud__row">
+      <div class="stat">
+        <span class="stat__label">النقاط</span>
+        <span class="stat__value" id="score">0</span>
+      </div>
+      <div class="hud__mid">
+        <span class="chip" id="levelChip">المستوى 1</span>
+        <span class="chip chip--combo" id="comboChip" hidden>×2</span>
+      </div>
+      <div class="stat stat--end">
+        <span class="stat__label">الأفضل</span>
+        <span class="stat__value stat__value--muted" id="best">0</span>
+      </div>
+    </div>
+    <div class="timer" role="progressbar" aria-label="الوقت المتبقي" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+      <div class="timer__fill" id="timerFill"></div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="board" aria-label="شبكة الحروف"></canvas>
+    <p class="sr-only" id="boardLive" aria-live="polite"></p>
+  </main>
+
+  <footer class="dock">
+    <div class="trail" id="trail">
+      <div class="trail__word" id="trailWord">—</div>
+      <div class="trail__hint" id="trailHint">اسحب على الحروف المتجاورة لتكوين كلمة</div>
+    </div>
+
+    <div class="slots" id="slots" aria-label="الكلمات المطلوبة"></div>
+
+    <div class="actions">
+      <button class="btn btn--ghost" id="hintBtn" type="button">
+        <span>تلميح</span><span class="badge" id="hintCount">3</span>
+      </button>
+      <button class="btn btn--ghost" id="shuffleBtn" type="button">خلط</button>
+      <button class="btn btn--icon" id="soundBtn" type="button" aria-label="الصوت" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="soundPath" fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+      </button>
+      <button class="btn btn--icon" id="menuBtn" type="button" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 7h16v2H4V7zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ screens ============ -->
+<div class="screens" id="screens">
+
+  <section class="screen is-active" id="screen-start" data-screen="start">
+    <div class="screen__inner">
+      <div class="brand">
+        <div class="brand__demo" aria-hidden="true">
+          <div class="demo-tiles">
+            <span class="demo-tile">ك</span><span class="demo-tile">ت</span><span class="demo-tile">ا</span><span class="demo-tile">ب</span>
+          </div>
+          <span class="demo-word">كتاب</span>
+        </div>
+        <h1 class="brand__title">وَصْل</h1>
+        <p class="brand__tag">لعبة كلمات عربية — صِل الحروف المجاورة واكشف الكلمات المخبّأة</p>
+      </div>
+
+      <ul class="rules">
+        <li><b>اسحب</b> على الحروف المتجاورة أفقيًا أو رأسيًا أو قطريًا.</li>
+        <li>كل حرف يُستخدم مرة واحدة في الكلمة الواحدة.</li>
+        <li>أكمل الكلمات المطلوبة قبل نهاية الوقت لتنتقل للمستوى التالي.</li>
+      </ul>
+
+      <button class="btn btn--primary btn--wide" id="playBtn" type="button">ابدأ اللعب</button>
+      <p class="fineprint">أفضل نتيجة: <span id="startBest">0</span> · أعلى مستوى: <span id="startLevel">1</span></p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-level" data-screen="level" hidden>
+    <div class="screen__inner">
+      <div class="medal" aria-hidden="true">✦</div>
+      <h2 class="screen__title">أحسنت!</h2>
+      <p class="screen__sub" id="levelSub">أكملت المستوى الأول</p>
+      <dl class="scorecard">
+        <div><dt>كلمات المستوى</dt><dd id="levelWords">0</dd></div>
+        <div><dt>مكافأة الوقت</dt><dd id="levelTimeBonus">0</dd></div>
+        <div><dt>المجموع</dt><dd id="levelTotal">0</dd></div>
+      </dl>
+      <button class="btn btn--primary btn--wide" id="nextBtn" type="button">المستوى التالي</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-over" data-screen="over" hidden>
+    <div class="screen__inner">
+      <div class="medal medal--dim" aria-hidden="true">⌛</div>
+      <h2 class="screen__title">انتهى الوقت</h2>
+      <p class="screen__sub" id="overSub">وصلت إلى المستوى الأول</p>
+      <dl class="scorecard">
+        <div><dt>النقاط</dt><dd id="overScore">0</dd></div>
+        <div><dt>أفضل نتيجة</dt><dd id="overBest">0</dd></div>
+        <div><dt>كلمات مكتشفة</dt><dd id="overWords">0</dd></div>
+      </dl>
+      <button class="btn btn--primary btn--wide" id="retryBtn" type="button">العب مرة أخرى</button>
+      <button class="btn btn--quiet" id="homeBtn" type="button">الصفحة الرئيسية</button>
+    </div>
+  </section>
+
+  <section class="screen screen--sheet" id="screen-settings" data-screen="settings" hidden>
+    <div class="sheet">
+      <header class="sheet__head">
+        <h2>الإعدادات</h2>
+        <button class="btn btn--icon" id="closeSettings" type="button" aria-label="إغلاق">✕</button>
+      </header>
+      <label class="toggle"><span>المؤثرات الصوتية</span><input type="checkbox" id="optSound" checked><i></i></label>
+      <label class="toggle"><span>الاهتزاز</span><input type="checkbox" id="optHaptics" checked><i></i></label>
+      <label class="toggle"><span>تقليل الحركة</span><input type="checkbox" id="optMotion"><i></i></label>
+      <button class="btn btn--danger btn--wide" id="resetBtn" type="button">تصفير التقدّم</button>
+      <p class="fineprint">تُحفظ النتيجة والإعدادات على هذا الجهاز فقط.</p>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "wasl",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "وَصْل — an Arabic word-connection game for the browser. No frameworks, no dependencies.",
+  "keywords": ["arabic", "word-game", "canvas", "rtl", "vanilla-js", "mobile"],
+  "license": "MIT",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node tests/smoke.mjs",
+    "shots": "node tools/shoot.mjs http://localhost:5173 docs"
+  },
+  "engines": { "node": ">=18" }
+}
